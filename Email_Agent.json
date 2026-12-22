@@ -1,0 +1,313 @@
+{
+  "name": "Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "getAll",
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -100,
+        -180
+      ],
+      "id": "b3e1218f-55a5-4091-821c-5fef01be33b4",
+      "name": "Gmail",
+      "webhookId": "97fa47ea-368d-4952-b333-2f0f077c7c2b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "aI5YeSwaDy2cICol",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6a7864d5-d270-453a-b629-61b52658d028",
+              "leftValue": "={{ $json.subject }}",
+              "rightValue": "=State And FederalBids' Daily Email Alert",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        -180
+      ],
+      "id": "8604eea0-6f86-496b-af51-dd601688a798",
+      "name": "Is Private ?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -500,
+        -320
+      ],
+      "id": "d00cfa70-8333-4ee0-83b5-7a2d4ccd545e",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e57db4a5-048f-47fa-a395-4dfe98f6aa7a",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -500,
+        40
+      ],
+      "id": "9f60ffca-b0f9-4fb5-b64a-1aa8c59b8532",
+      "name": "Webhook",
+      "webhookId": "e57db4a5-048f-47fa-a395-4dfe98f6aa7a"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "aioQ3z30QFC5VKg4",
+          "mode": "list",
+          "cachedResultName": "AI AGENT parallelizer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "textAsHtml": "={{ $json.textAsHtml }}",
+            "html": "={{ $json.html }}"
+          },
+          "matchingColumns": [
+            "{{workflow_input.textAsHtml}}"
+          ],
+          "schema": [
+            {
+              "id": "textAsHtml",
+              "displayName": "textAsHtml",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "html",
+              "displayName": "html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1180,
+        -360
+      ],
+      "id": "30510f70-ef29-4e19-8775-03394ef11884",
+      "name": "Execute Private Workflow",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "soSCauBqLz3cJtQf",
+          "mode": "list",
+          "cachedResultName": "Public Bids"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "html": "={{ $('Gmail').item.json.html }}",
+            "filter": "={{$('HTTP Request1').item.json}}"
+          },
+          "matchingColumns": [
+            "html"
+          ],
+          "schema": [
+            {
+              "id": "html",
+              "displayName": "html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "filter",
+              "displayName": "filter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1180,
+        100
+      ],
+      "id": "1d94cf66-bd24-487c-8aa6-d732b6e1cd0e",
+      "name": "Execute Public Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://75b3-180-151-22-206.ngrok-free.app/end_workflow",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        -120
+      ],
+      "id": "39b87a28-758a-4963-8652-72c1b381707e",
+      "name": "End Workflow"
+    },
+    {
+      "parameters": {
+        "url": "http://34.100.131.110:5100/get_latest_filter",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        0
+      ],
+      "id": "8b03e871-c646-410d-a38b-8653f3f2e9e8",
+      "name": "HTTP Request1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail": {
+      "main": [
+        [
+          {
+            "node": "Is Private ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Private ?": {
+      "main": [
+        [
+          {
+            "node": "Execute Private Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Private Workflow": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Execute Public Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e79e7923-5d8c-4899-913a-fe8a88486900",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "549a5e83b99510d95b075086bddc82251024e4a371921a314d251a93e61164b5"
+  },
+  "id": "BduL9YHbOPZSpTdS",
+  "tags": []
+}

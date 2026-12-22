@@ -1,0 +1,494 @@
+{
+  "name": "Public Filtering and Saving copy",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ec0db12f-5131-413d-ae76-830af02930d9",
+              "leftValue": "={{$json.output.trade.toLowerCase().split(',').some(trade=>$json.filter.trades.includes(trade))}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5cc8099e-7a4a-4c3b-8e0c-6f7f6fb36ffb",
+              "leftValue": "={{ $json.filter.project_budget }}",
+              "rightValue": "={{ $json.output.project_cost }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "ebecb570-8e42-4ab3-9af4-6db98338ada8",
+              "leftValue": "={{ $json.filter.building_type }}",
+              "rightValue": "={{ $json.output.type_of_building }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "5f8ae8cd-e960-4c43-97d5-5924c6e2b19e",
+              "leftValue": "={{ $json.filter.job_type }}",
+              "rightValue": "={{ $json.output.type_of_job }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "6a328f36-ff8e-40ec-896a-f5780f336146",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        -80
+      ],
+      "id": "7dfb0258-20b8-4645-9b07-254dccf9cc56",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "16PEOSHuV9GGSk19bNPs3BzTmlDO_YJjgGVD8JrLUFv8",
+          "mode": "list",
+          "cachedResultName": "Hackathon",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16PEOSHuV9GGSk19bNPs3BzTmlDO_YJjgGVD8JrLUFv8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 797826297,
+          "mode": "list",
+          "cachedResultName": "n8n-sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/16PEOSHuV9GGSk19bNPs3BzTmlDO_YJjgGVD8JrLUFv8/edit#gid=797826297"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "location": "={{ $json.output.location }}",
+            "trade": "={{ $json.output.trade }}",
+            "project_end_date": "={{ $json.output.project_end_date }}",
+            "bid_details_link": "={{ $json.output.bid_details_link }}",
+            "project_cost": "={{ $json.output.project_cost }}",
+            "project_start_date": "={{ $json.output.project_start_date }}",
+            "project_description": "={{ $json.output.project_description }}",
+            "scope_of_work": "={{ $json.output.scope_of_work }}",
+            "type_of_job": "={{ $json.output.type_of_job }}",
+            "area_of_expertise": "={{ $json.output.area_of_expertise }}",
+            "company": "={{ $json.output.company }}",
+            "project_name": "={{ $json.output.project_name }}",
+            "is_public_work": "={{ $json.output.is_public_work }}",
+            "complexity_of_the_project": "={{ $json.output.complexity_of_the_project }}",
+            "is_private_work": "={{ $json.output.is_private_work }}",
+            "square_footage_of_work": "={{ $json.output.square_footage_of_work }}",
+            "type_of_building": "={{ $json.output.type_of_building }}",
+            "related_emails": "={{ $json.output.related_emails }}",
+            "bid_due_date": "={{ $json.output.bid_due_date }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trade",
+              "displayName": "trade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project_end_date",
+              "displayName": "project_end_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bid_details_link",
+              "displayName": "bid_details_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project_cost",
+              "displayName": "project_cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project_start_date",
+              "displayName": "project_start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project_description",
+              "displayName": "project_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scope_of_work",
+              "displayName": "scope_of_work",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type_of_job",
+              "displayName": "type_of_job",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "area_of_expertise",
+              "displayName": "area_of_expertise",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project_name",
+              "displayName": "project_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "is_public_work",
+              "displayName": "is_public_work",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "complexity_of_the_project",
+              "displayName": "complexity_of_the_project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "is_private_work",
+              "displayName": "is_private_work",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "square_footage_of_work",
+              "displayName": "square_footage_of_work",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type_of_building",
+              "displayName": "type_of_building",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "related_emails",
+              "displayName": "related_emails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bid_due_date",
+              "displayName": "bid_due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1140,
+        -480
+      ],
+      "id": "4f34dbf2-09d0-41ff-b29e-b33f6aaa3aa3",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JHA3PzMiHqTWPURQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "output",
+              "type": "object"
+            },
+            {
+              "name": "filter",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -100,
+        -100
+      ],
+      "id": "254487f5-1f61-4c9e-b39c-eb0e31f3dc6c",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cd9c89cb-39cd-4fbe-83e6-a4ee7fe8b105",
+              "leftValue": "={{ json.filter.blacklisted_companies.some(company => $json.output.related_emails.includes(company)) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        -80
+      ],
+      "id": "b7664e2f-02ff-4caa-80a5-0de4deefc4ad",
+      "name": "Blacklist filter"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://34.100.131.110:5100/output",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ [$json] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        -80
+      ],
+      "id": "bee383fd-654f-4026-9c4b-f64afdafafec",
+      "name": "Store Output"
+    },
+    {
+      "parameters": {
+        "url": "https://75b3-180-151-22-206.ngrok-free.app/get_latest_filter",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        -340
+      ],
+      "id": "69b8cc91-796c-43c5-9200-97fc1e752318",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "output": {
+            "location": "New York",
+            "project_name": "City Park Renovation",
+            "project_description": "Renovation of the existing city park including landscaping and installation of new amenities.",
+            "company": "City of New York Parks Department",
+            "bid_due_date": "2023-10-15",
+            "project_start_date": "2023-11-01",
+            "project_end_date": "2024-05-01",
+            "project_cost": "500000",
+            "trade": "Landscaping, General Construction",
+            "scope_of_work": "Renovation",
+            "complexity_of_the_project": "Moderate complexity due to existing infrastructure",
+            "area_of_expertise": "Landscaping",
+            "square_footage_of_work": "10000",
+            "type_of_building": "Public Park",
+            "type_of_job": "Public",
+            "is_public_work": true,
+            "is_private_work": false,
+            "bid_details_link": [
+              "http://www.nyc.gov/parks/bids",
+              "http://www.nyc.gov/parks/rfps"
+            ],
+            "related_emails": [
+              "info@nyc.gov",
+              "parksbids@nyc.gov"
+            ]
+          },
+          "filter_id": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Blacklist filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blacklist filter": {
+      "main": [
+        [
+          {
+            "node": "Store Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Output": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "39f12546-033a-4a42-82a4-85d8b9aa805f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "549a5e83b99510d95b075086bddc82251024e4a371921a314d251a93e61164b5"
+  },
+  "id": "1VdZmdxHycNAy3zl",
+  "tags": []
+}

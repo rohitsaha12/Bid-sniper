@@ -1,0 +1,260 @@
+{
+  "name": "Public AI Agent Parallizer",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional contruction bidder, Who needs to gather key information about the project \nParse this HTML content : {{ $json.html_content }} and get me all details of the link and the DESCRIPTION present while opening the link (This is important).\n\n\nUSE date in DD-MM-YYYY format only else use \"\" ( for the json)\n\nonly popluate square_footage_of_work if you get it in the html_content\n\nUse project_size as a dereived key from square_footage_of_work. For square_footage_of_work is less than 5000 its small , if its between 5000 to 20000 its medium, if its 20,000 to 50000 its large, if its more than 50000 its extra large, I have added a structured output utilize it there. \n\n\nAdditionally Gather the following details from the mail\n1. Trade  : Trade(s) of the bid. E.g. HVAC, Plumbing, Electrical, Demolitions etc. \nGather this details from project name or project description.\n** Note: CONSTRUCTION is NOT a trade, donot consider this. Also give outputs for every trades mentioned rather than specifiying ALL Trades\n\n2. Area of Expertise : Trade Niche (Ex: Equipment, Ducts , Pipework)\n\n3. Scope of work : E.g. Improvement , Replacement , Construction , Refurbishing \n\n4. Complexity of the project : If special work is required because of complex plans.\n\n5. Type of Building :  hospital, government, industrial, schools, fire stations . \n\n6. Type of Job :  Commercial/Residential \n\n7. Project cost : Cost of the project ( find it from the contents else mark 0)\n\nOnly use number for amount, donot use currency symbols like dollars or pound\n\nUSE date in YYYY-MM-DD format.\n\n\nAdditionally Gather the following details from the mail\n1. Trade  : Trade(s) of the bid.\n2. Area of Expertise : Trade Niche (Ex: Equipment, Ducts , Pipework)\n3. Scope of work : E.g. Improvement , Replacement , Construction , Refurbishing \n4. Complexity of the project : If special work is required because of complex plans.\n5. Type of Building :  hospital, government, industrial, schools, fire stations . \n6. Type of Job :  Commercial/Residential/ etc \n\nFinally recheck if all dates have DD-MM-YYYY format VERY IMPORTANT",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        60,
+        60
+      ],
+      "id": "db0c29ff-3958-4e16-9d76-4576ab187104",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4-turbo",
+          "mode": "list",
+          "cachedResultName": "gpt-4-turbo"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        20,
+        320
+      ],
+      "id": "2db5498a-e8e4-468b-9087-885957dc0e3d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "h61YpI4qJgUgP2uk",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n      \"location\": \"exact location of the place\",\n      \"project_name\": \"project name\",\n      \"project_description\": \"\",\n      \"company\": \"\",\n      \"bid_due_date\": \"\",\n      \"project_start_date\": \"\",\n      \"project_end_date\": \"\",\n      \"project_cost\": \"\",\n      \"trades\": [\"HVAC\", \"Plumbimg\", \"Drywall\"],\n      \"scope_of_work\": \"\",\n      \"complexity_of_the_project\": \"\",\n      \"area_of_expertise\": \"\",\n      \"square_footage_of_work\": \"Not specified\",\n      \"project_size\": \"small/ medium/large/extra large\",\n      \"type_of_building\": \"Government\",\n      \"type_of_job\": \"Commercial\",\n      \"is_public_work\": true,\n      \"is_private_work\": false,\n      \"related_emails\": [\n        \"abc@gamil.com\",\n        \"test@cauhb.com\"\n      ]\n    }"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        300,
+        320
+      ],
+      "id": "7d48e7b2-0881-4721-bc5d-3b58083e5f33",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "link"
+            },
+            {
+              "name": "filter",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -580,
+        60
+      ],
+      "id": "3be1cd23-da24-4dfc-9d6a-8bf8d31c4bd9",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "1VdZmdxHycNAy3zl",
+          "mode": "list",
+          "cachedResultName": "Public Filtering and Saving copy"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "output": "={{ $('AI Agent1').item.json.output }}",
+            "filter": "={{ $('When Executed by Another Workflow').item.json.filter }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "filter",
+              "displayName": "filter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        580,
+        60
+      ],
+      "id": "e2312826-0ac1-4541-a247-c7a1970fb889",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://34.100.131.110:5100/get_state_and_federal_bids",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.link }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -360,
+        60
+      ],
+      "id": "845f9533-4d37-4324-b037-2c9c4c1fed07",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "link": "https://www.stateandfederalbids.com/bids/ShowBid/Corporate--Kelly-Academy-Renovation---Ac-22425503859",
+          "filter": {
+            "blacklisted_companies": [],
+            "building_type": "commercial",
+            "created_at": "2025-05-11T08:46:35.569215",
+            "id": 1,
+            "job_type": "commercial",
+            "past_relationships": [
+              "anshgupta661@gmail.com",
+              "nvoss@mastermechanical.com"
+            ],
+            "project_budget": 2000000,
+            "project_size": "medium",
+            "property_address": "1415 State Street , Richardson, Texas 75082",
+            "scope_of_work": null,
+            "trades": [
+              "electrical",
+              "carpentry"
+            ],
+            "updated_at": "2025-05-11T08:46:35.569223"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1e8ee698-b830-4d4c-85a4-2e3c85e2ffc6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "549a5e83b99510d95b075086bddc82251024e4a371921a314d251a93e61164b5"
+  },
+  "id": "pBtfU9oA9K4aJJ4T",
+  "tags": []
+}

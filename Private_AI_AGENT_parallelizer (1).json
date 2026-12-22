@@ -1,0 +1,264 @@
+{
+  "name": "Private AI AGENT parallelizer",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional contruction bidder, Who needs to gather key information about the project \nGet the key information in {{ $json.textAsHtml }} .\nUSE date in DD-MM-YYYY format only else use \"\" ( for the json)\n\nUse project_size as a dereived key from square_footage_of_work. For square_footage_of_work is less than 5000 its small , if its between 5000 to 20000 its medium, if its 20,000 to 50000 its large, if its more than 50000 its extra large, I have added a structured output utilize it there. \n\n\nAdditionally Gather the following details from the mail\n1. Trade  : Trade(s) of the bid. E.g. HVAC, Plumbing, Electrical, Demolitions etc. \nGather this details from project name or project description.\n** Note: CONSTRUCTION is NOT a trade, donot consider this. Also give outputs for every trades mentioned rather than specifiying ALL Trades\n\n2. Area of Expertise : Trade Niche (Ex: Equipment, Ducts , Pipework)\n\n3. Scope of work : E.g. Improvement , Replacement , Construction , Refurbishing \n\n4. Complexity of the project : If special work is required because of complex plans.\n\n5. Type of Building :  hospital, government, industrial, schools, fire stations . \n\n6. Type of Job :  Commercial/Residential \n\n7. Project cost : Cost of the project ( find it from the contents else mark 0)\n\nOnly use number for amount, donot use currency symbols like dollars or pound\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        240,
+        40
+      ],
+      "id": "302c7242-2886-48ed-b1d5-84ef821255c6",
+      "name": "AI Agent",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4-turbo",
+          "mode": "list",
+          "cachedResultName": "gpt-4-turbo"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        300
+      ],
+      "id": "35f2c326-f35b-41b6-af83-ad01cea4a36d",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "h61YpI4qJgUgP2uk",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n      \"location\": \"exact location of the place\",\n      \"project_name\": \"project name\",\n      \"project_description\": \"\",\n      \"company\": \"\",\n      \"bid_due_date\": \"\",\n      \"project_start_date\": \"\",\n      \"project_end_date\": \"\",\n      \"project_cost\": \"\",\n      \"trades\": [\"HVAC\", \"Plumbimg\", \"Drywall\"],\n      \"scope_of_work\": \"\",\n      \"complexity_of_the_project\": \"\",\n      \"area_of_expertise\": \"\",\n      \"square_footage_of_work\": \"Not specified\",\n      \"project_size\": \"small/ medium/large/extra large\",\n      \"type_of_building\": \"Government\",\n      \"type_of_job\": \"Commercial\",\n      \"is_public_work\": true,\n      \"is_private_work\": false,\n      \"related_emails\": [\n        \"abc@gamil.com\",\n        \"test@cauhb.com\"\n      ]\n    }"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        500,
+        280
+      ],
+      "id": "f6d599e8-c7ae-4d99-8847-4c68fa76afbe",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "textAsHtml"
+            },
+            {
+              "name": "html"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -100,
+        -60
+      ],
+      "id": "af78483f-52f3-47f4-9cda-cab7b0d0fd1f",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4SqNWqWxYOLxwZ3h",
+          "mode": "list",
+          "cachedResultName": "Filtering and Saving"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "filter_id": 0,
+            "output": "={{ $json.output }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "output",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object",
+              "removed": false
+            },
+            {
+              "id": "filter_id",
+              "displayName": "filter_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        -80
+      ],
+      "id": "7ee09730-7f4d-4ea3-9c2f-d92f1d99dd5e",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        680,
+        -80
+      ],
+      "id": "f15888e8-c8c3-4652-a030-f4726e9d8551",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://34.100.131.110:5100/get_links",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "html_content",
+              "value": "={{ $json.html }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        -160
+      ],
+      "id": "88fd7274-5b06-45df-bf3f-74cd3ad7cdd9",
+      "name": "get_all_links"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "get_all_links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_all_links": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ecd96f67-6f5e-44c8-912a-031ee2ab2ca8",
+  "meta": {
+    "instanceId": "549a5e83b99510d95b075086bddc82251024e4a371921a314d251a93e61164b5"
+  },
+  "id": "aioQ3z30QFC5VKg4",
+  "tags": []
+}
